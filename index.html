@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#264542" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="توثيق الإرشاد" />
+  <link id="dynamicManifestLink" rel="manifest" />
+  <link id="dynamicAppleTouchIcon" rel="apple-touch-icon" />
+  <title>منصة توثيق الإرشاد التربوي - مديرية التربية والتعليم / القدس</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Tajawal & Cairo for crisp Arabic typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Tajawal', 'Cairo', 'sans-serif'],
+            heading: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f7f6',
+              100: '#d9ebe8',
+              200: '#b5d7d2',
+              300: '#87bcb5',
+              400: '#5d9e96',
+              500: '#42837b',
+              600: '#336862',
+              700: '#2b5450',
+              800: '#264542',
+              900: '#223b39',
+            },
+            olive: {
+              600: '#4d6b3c',
+              700: '#3c542f',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: #f4f7f6;
+      color: #1e293b;
+    }
+
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Cairo', sans-serif;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+
+    /* Official Form Print Styling */
+    .official-sheet {
+      background: #ffffff;
+      color: #000000;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    .official-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .official-table th,
+    .official-table td {
+      border: 1.5px solid #1e293b;
+      padding: 6px 8px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .official-table th {
+      background-color: #f1f5f9;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .official-table td.text-right-cell {
+      text-align: right;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+      body * {
+        visibility: hidden;
+      }
+      #printModal, #printModal * {
+        visibility: visible;
+      }
+      #printModal {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .official-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .official-table th {
+        background-color: #e2e8f0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Box (Replaces alert) -->
+  <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- iOS Install Guide Modal -->
+  <div id="iosInstallModal" class="fixed inset-0 bg-slate-900/65 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-base font-extrabold text-brand-900 flex items-center gap-2">
+          <i class="fa-brands fa-apple text-lg"></i>
+          <span>تثبيت التطبيق على جهاز آيفون / آيباد (Safari)</span>
+        </h3>
+        <button type="button" onclick="closeIosInstallModal()" class="text-slate-400 hover:text-slate-700">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <ol class="text-xs sm:text-sm text-slate-700 space-y-2.5 list-decimal list-inside leading-relaxed">
+        <li>تأكدي من فتح التطبيق داخل متصفح <strong>Safari</strong> على جهازكِ.</li>
+        <li>اضغطي على زر <strong>المشاركة (Share)</strong> <i class="fa-solid fa-arrow-up-from-bracket text-sky-600 mx-1"></i> في شريط المتصفح.</li>
+        <li>مرّري للأسفل واختاري <strong>«إضافة إلى الشاشة الرئيسية» (Add to Home Screen)</strong> <i class="fa-regular fa-square-plus text-brand-700 mx-1"></i>.</li>
+        <li>اضغطي <strong>«إضافة» (Add)</strong> ليظهر التطبيق مجاناً بأيقونته على الشاشة الرئيسية.</li>
+      </ol>
+      <div class="pt-2 flex justify-end">
+        <button type="button" onclick="closeIosInstallModal()" class="px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold">
+          فهمت، شكراً
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== AUTHENTICATION SCREEN ==================== -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-brand-900 via-brand-800 to-slate-900 no-print">
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/10">
+      <!-- Auth Header -->
+      <div class="bg-brand-800 text-white p-6 text-center relative overflow-hidden">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-2xl mb-3 shadow-inner">
+          <i class="fa-solid fa-hands-holding-child text-emerald-200"></i>
+        </div>
+        <h1 class="text-xl font-extrabold">منصة توثيق الإرشاد التربوي</h1>
+        <p class="text-xs text-brand-200 mt-1">دائرة الأوقاف العامة • مديرية التربية والتعليم / القدس</p>
+        <div class="mt-3 flex flex-wrap items-center justify-center gap-2 text-[11px]">
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-100 border border-emerald-300/30 font-bold">
+            <i class="fa-solid fa-gift ml-1"></i>مجاني بالكامل بدون رسوم
+          </span>
+          <span class="pwa-connection-badge px-2.5 py-0.5 rounded-full bg-white/10 text-white border border-white/20 font-bold">
+            <i class="fa-solid fa-wifi ml-1"></i><span class="pwa-connection-text">متصل بالشبكة</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Auth Mode Tabs -->
+      <div class="grid grid-cols-2 bg-slate-100 p-1.5 m-5 mb-0 rounded-2xl border border-slate-200">
+        <button type="button" id="authTabLogin" onclick="switchAuthMode('login')" class="py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-brand-800 shadow-sm transition">
+          تسجيل الدخول
+        </button>
+        <button type="button" id="authTabRegister" onclick="switchAuthMode('register')" class="py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-800 transition">
+          إنشاء حساب مرشد/ة
+        </button>
+      </div>
+
+      <!-- Auth Error Alert -->
+      <div id="authErrorBox" class="hidden mx-5 mt-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center gap-2">
+        <i class="fa-solid fa-circle-exclamation text-rose-600"></i>
+        <span id="authErrorText"></span>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="p-5 sm:p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">اسم المستخدم أو الاسم الكامل للمرشد/ة</label>
+          <div class="relative">
+            <input type="text" id="loginIdentifier" required placeholder="مثال: sara أو أ. سارة عبد الله" class="w-full rounded-xl border border-slate-300 pl-3 pr-10 py-2.5 text-sm focus:border-brand-600 focus:outline-none" />
+            <i class="fa-solid fa-user text-slate-400 absolute right-3.5 top-3"></i>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">كلمة السر</label>
+          <div class="relative">
+            <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full rounded-xl border border-slate-300 pl-10 pr-10 py-2.5 text-sm focus:border-brand-600 focus:outline-none" />
+            <i class="fa-solid fa-lock text-slate-400 absolute right-3.5 top-3"></i>
+            <button type="button" onclick="togglePasswordVisibility('loginPassword', this)" class="absolute left-3 top-2.5 text-slate-400 hover:text-slate-600">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          <span>دخول إلى ملفاتي</span>
+        </button>
+
+        <div class="pt-3 border-t border-slate-100 space-y-2">
+          <button type="button" onclick="triggerPwaInstall()" class="pwa-install-btn w-full py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-900 font-bold text-xs transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-mobile-screen-button text-brand-700"></i>
+            <span class="pwa-install-label">تثبيت التطبيق على الجهاز</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" onsubmit="handleRegister(event)" class="hidden p-5 sm:p-6 space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">الاسم الكامل للمرشد/ة (يظهر في الترويسة والتواقيع)</label>
+          <input type="text" id="regFullName" required placeholder="مثال: أ. ريم محمود القواسمي" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">اسم المدرسة</label>
+            <input type="text" id="regSchool" required placeholder="مدرسة القدس الأساسية" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">المديرية</label>
+            <input type="text" id="regDirectorate" required value="مديرية التربية والتعليم / القدس" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">اسم المستخدم للدخول (بدون فراغات يفضّل)</label>
+          <input type="text" id="regUsername" required placeholder="مثال: reem_counselor" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none" />
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 flex items-center gap-2">
+          <i class="fa-solid fa-user-shield text-brand-700"></i>
+          <span>الحسابات الجديدة تُنشأ تلقائياً بصلاحية <strong>«مرشد/ة — تعبئة وتوثيق»</strong>، وتبقى صلاحيات التعديل والإضافة والإدارة حصرية لحساب <strong>المالكة / المشرفة</strong>.</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">كلمة السر</label>
+            <div class="relative">
+              <input type="password" id="regPassword" required minlength="4" placeholder="••••••" class="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-sm focus:border-brand-600 focus:outline-none" />
+              <button type="button" onclick="togglePasswordVisibility('regPassword', this)" class="absolute left-2.5 top-2 text-slate-400 hover:text-slate-600 text-xs">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">تأكيد كلمة السر</label>
+            <input type="password" id="regPasswordConfirm" required minlength="4" placeholder="••••••" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none" />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2 mt-2">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>إنشاء الحساب وبدء العمل</span>
+        </button>
+
+        <div class="pt-2 border-t border-slate-100">
+          <button type="button" onclick="triggerPwaInstall()" class="pwa-install-btn w-full py-2 rounded-xl bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-900 font-bold text-xs transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-mobile-screen-button text-brand-700"></i>
+            <span class="pwa-install-label">تثبيت التطبيق على الجهاز</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== PROTECTED APP SHELL ==================== -->
+  <div id="appShell" class="hidden flex-1 flex flex-col">
+
+  <!-- Top Header Bar -->
+  <header class="bg-brand-800 text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button id="mobileMenuBtn" onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-brand-700 hover:bg-brand-600 text-white">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-xl font-bold border border-white/20">
+          <i class="fa-solid fa-hands-holding-child text-emerald-200"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight">منصة توثيق الإرشاد التربوي</h1>
+          <p class="text-xs text-brand-200">دائرة الأوقاف العامة • مديرية التربية والتعليم / القدس</p>
+        </div>
+      </div>
+
+      <!-- Active Academic Context Badge -->
+      <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+        <div onclick="openSettingsModal()" class="cursor-pointer bg-brand-900/70 hover:bg-brand-900 border border-brand-600 px-3 py-1.5 rounded-xl flex items-center gap-2 transition">
+          <i class="fa-solid fa-school text-emerald-300"></i>
+          <span id="headerSchoolName" class="font-semibold">مدرسة القدس الثانوية</span>
+          <span class="text-brand-400">|</span>
+          <span id="headerAcademicYear" class="text-emerald-200 font-bold">2026 / 2027</span>
+          <span class="bg-brand-700 px-2 py-0.5 rounded-md text-xs" id="headerSemesterLabel">الفصل الأول</span>
+          <i class="fa-solid fa-pen-to-square text-brand-300 mr-1"></i>
+        </div>
+
+        <button onclick="openSettingsModal()" title="إعدادات الترويسة والنسخ الاحتياطي" class="p-2 rounded-xl bg-brand-700 hover:bg-brand-600 transition">
+          <i class="fa-solid fa-gear"></i>
+        </button>
+        <button onclick="logoutUser()" title="تسجيل الخروج" class="px-3 py-2 rounded-xl bg-rose-700/90 hover:bg-rose-600 text-white text-xs font-bold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span class="hidden sm:inline">خروج</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Layout Container -->
+  <div class="flex-1 flex max-w-7xl w-full mx-auto relative">
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 right-0 z-40 w-72 bg-white border-l border-slate-200 shadow-xl lg:shadow-none transform translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col no-print">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between lg:hidden">
+        <span class="font-bold text-brand-800">ملفات الإرشاد التربوي</span>
+        <button onclick="toggleSidebar()" class="p-2 text-slate-500 hover:text-slate-800 rounded-lg">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Logged-In Counselor Profile Card -->
+      <div class="p-3.5 m-3 mb-1 rounded-2xl bg-brand-50/80 border border-brand-200/80 space-y-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-brand-700 text-white flex items-center justify-center font-bold text-base shrink-0">
+            <i class="fa-solid fa-user-tie"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div id="sidebarCounselorName" class="text-xs font-extrabold text-brand-900 truncate">المرشدة التربوية</div>
+            <div id="sidebarSchoolName" class="text-[11px] text-slate-600 truncate">المدرسة</div>
+            <div class="text-[10px] text-brand-700 font-semibold">@<span id="sidebarUsername">user</span></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-brand-200/60">
+          <button onclick="openSettingsModal()" class="py-1.5 px-2 rounded-lg bg-white hover:bg-brand-100 text-brand-800 border border-brand-200 text-[11px] font-bold flex items-center justify-center gap-1 transition">
+            <i class="fa-solid fa-user-pen"></i>
+            <span>الحساب وكلمة السر</span>
+          </button>
+          <button onclick="logoutUser()" class="py-1.5 px-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold flex items-center justify-center gap-1 transition">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>تسجيل الخروج</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-3 flex-1 overflow-y-auto space-y-1">
+        <p class="px-3 pt-2 pb-1 text-xs font-bold text-slate-400">الرئيسية والتقارير</p>
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition bg-brand-50 text-brand-800">
+          <i class="fa-solid fa-chart-pie w-5 text-center text-brand-600"></i>
+          <span>لوحة المتابعة والإحصاء</span>
+        </button>
+
+        <p class="px-3 pt-4 pb-1 text-xs font-bold text-slate-400">الملفات الستة الرسمية</p>
+        <button onclick="switchTab('students')" data-tab="students" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
+          <span class="flex items-center gap-3">
+            <i class="fa-solid fa-user-graduate w-5 text-center text-rose-600"></i>
+            <span>1. ملف شؤون الطلبة والعنف</span>
+          </span>
+          <span id="badge-students" class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0</span>
+        </button>
+
+        <button onclick="switchTab('interviews')" data-tab="interviews" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
+          <span class="flex items-center gap-3">
+            <i class="fa-solid fa-comments w-5 text-center text-sky-600"></i>
+            <span>2. ملف المقابلات</span>
+          </span>
+          <span id="badge-interviews" class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0</span>
+        </button>
+
+        <button onclick="switchTab('activities')" data-tab="activities" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
+          <span class="flex items-center gap-3">
+            <i class="fa-solid fa-bullhorn w-5 text-center text-amber-600"></i>
+            <span>3. ملف الأنشطة الإرشادية</span>
+          </span>
+          <span id="badge-activities" class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0</span>
+        </button>
+
+        <button onclick="switchTab('groupCounseling')" data-tab="groupCounseling" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
+          <span class="flex items-center gap-3">
+            <i class="fa-solid fa-users-rays w-5 text-center text-purple-600"></i>
+            <span>4. ملف الإرشاد الجماعي</span>
+          </span>
+          <span id="badge-group" class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0</span>
+        </button>
+
+        <button onclick="switchTab('collectiveGuidance')" data-tab="collectiveGuidance" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
+          <span class="flex items-center gap-3">
+            <i class="fa-solid fa-chalkboard-user w-5 text-center text-teal-600"></i>
+            <span>5. ملف التوجيه الجمعي</span>
+          </span>
+          <span id="badge-collective" class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0</span>
+        </button>
+
+        <button onclick="switchTab('adminReport')" data-tab="adminReport" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
+          <span class="flex items-center gap-3">
+            <i class="fa-solid fa-folder-open w-5 text-center text-emerald-700"></i>
+            <span>6. الملف الإداري وتقرير الإنجاز</span>
+          </span>
+        </button>
+
+        <p class="px-3 pt-4 pb-1 text-xs font-bold text-slate-400">ملفات إضافية والمكتبة</p>
+        <button onclick="switchTab('studentParliament')" data-tab="studentParliament" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
+          <span class="flex items-center gap-3">
+            <i class="fa-solid fa-landmark-dome w-5 text-center text-indigo-700"></i>
+            <span>7. ملف البرلمان الطلابي</span>
+          </span>
+          <span id="badge-parliament" class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0</span>
+        </button>
+
+        <button onclick="switchTab('initiatives')" data-tab="initiatives" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
+          <span class="flex items-center gap-3">
+            <i class="fa-solid fa-lightbulb w-5 text-center text-amber-500"></i>
+            <span>8. ملف المبادرات الإرشادية</span>
+          </span>
+          <span id="badge-initiatives" class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0</span>
+        </button>
+
+        <button onclick="switchTab('library')" data-tab="library" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
+          <span class="flex items-center gap-3">
+            <i class="fa-solid fa-book-open-reader w-5 text-center text-brand-700"></i>
+            <span>9. المكتبة الإرشادية</span>
+          </span>
+          <span id="badge-library" class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
+
+      <!-- Quick Data Tools in Sidebar Footer -->
+      <div class="p-3 border-t border-slate-200 bg-slate-50 space-y-2">
+        <!-- PWA Status & Install Card -->
+        <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between text-[11px] font-bold">
+            <span class="pwa-connection-badge flex items-center gap-1.5 text-emerald-700">
+              <span class="pwa-connection-dot w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+              <span class="pwa-connection-text">متصل بالشبكة</span>
+            </span>
+            <span id="pwaInstallStatusBadge" class="px-2 py-0.5 rounded-full bg-brand-50 text-brand-800 border border-brand-200 text-[10px]">
+              متاح للتثبيت المجاني
+            </span>
+          </div>
+          <button type="button" onclick="triggerPwaInstall()" class="pwa-install-btn w-full py-2 px-3 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-sm">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+            <span class="pwa-install-label">تثبيت التطبيق على الجهاز</span>
+          </button>
+        </div>
+
+        <button onclick="loadDemoData()" class="w-full py-2 px-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700 flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-wand-magic-sparkles text-brand-600"></i>
+          <span>تعبئة بيانات تجريبية للمعاينة</span>
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportBackup()" class="py-2 px-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-semibold flex items-center justify-center gap-1 transition">
+            <i class="fa-solid fa-download"></i>
+            <span>نسخ احتياطي</span>
+          </button>
+          <label class="cursor-pointer py-2 px-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold flex items-center justify-center gap-1 transition">
+            <i class="fa-solid fa-upload"></i>
+            <span>استعادة</span>
+            <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Backdrop for Mobile Sidebar -->
+    <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden no-print"></div>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-4 sm:p-6 overflow-x-hidden space-y-6">
+
+      <!-- ==================== TAB 1: DASHBOARD ==================== -->
+      <section id="tab-dashboard" class="tab-section space-y-6">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-bold mb-2">التعبئة الآلية مفعّلة • بدون خلفية 2024-2025</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-800">أهلاً بكِ أستاذة <span id="dashCounselorName" class="text-brand-700">المرشدة التربوية</span></h2>
+            <p class="text-sm text-slate-500 mt-1">أدخلي البيانات مرة واحدة في السجلات أدناه، وسيقوم النظام بتعبئة جداول الرصد وتقرير الإنجاز للفصلين تلقائياً.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchTab('adminReport'); setTimeout(()=>showAdminSub('achievement'), 50)" class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold shadow-sm flex items-center gap-2 transition">
+              <i class="fa-solid fa-file-contract"></i>
+              <span>تقرير الإنجاز للفصلين</span>
+            </button>
+            <button onclick="switchTab('students'); setTimeout(()=>showStudentSub('violence'), 50)" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm flex items-center gap-2 transition">
+              <i class="fa-solid fa-shield-halved"></i>
+              <span>سجل العنف والفورم</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4" id="dashboardKpis">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Quick Entry Shortcuts -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+          <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-bolt text-amber-500"></i>
+            <span>إضافة سريعة للتوثيق اليومي</span>
+          </h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <button onclick="quickJump('interviews', 'follow')" class="p-3.5 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50/50 text-center transition group">
+              <div class="w-10 h-10 mx-auto rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center mb-2 group-hover:scale-105 transition">
+                <i class="fa-solid fa-handshake"></i>
+              </div>
+              <div class="text-xs font-bold text-slate-700">مقابلة جديدة</div>
+            </button>
+            <button onclick="quickJump('students', 'consultations')" class="p-3.5 rounded-xl border border-slate-200 hover:border-teal-400 hover:bg-teal-50/50 text-center transition group">
+              <div class="w-10 h-10 mx-auto rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center mb-2 group-hover:scale-105 transition">
+                <i class="fa-solid fa-user-check"></i>
+              </div>
+              <div class="text-xs font-bold text-slate-700">استشارة طلابية</div>
+            </button>
+            <button onclick="quickJump('students', 'absence')" class="p-3.5 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/50 text-center transition group">
+              <div class="w-10 h-10 mx-auto rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-2 group-hover:scale-105 transition">
+                <i class="fa-solid fa-calendar-xmark"></i>
+              </div>
+              <div class="text-xs font-bold text-slate-700">متابعة غياب/تأخر</div>
+            </button>
+            <button onclick="quickJump('students', 'violence')" class="p-3.5 rounded-xl border border-slate-200 hover:border-rose-400 hover:bg-rose-50/50 text-center transition group">
+              <div class="w-10 h-10 mx-auto rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center mb-2 group-hover:scale-105 transition">
+                <i class="fa-solid fa-shield-heart"></i>
+              </div>
+              <div class="text-xs font-bold text-slate-700">حالة عنف / ساخنة</div>
+            </button>
+            <button onclick="quickJump('activities', 'forms')" class="p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 text-center transition group">
